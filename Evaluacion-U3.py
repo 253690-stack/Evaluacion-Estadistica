@@ -67,3 +67,44 @@ if archivo:
             iqr = q3 - q1
             outliers = df[(df[variable] < (q1 - 1.5 * iqr)) | (df[variable] > (q3 + 1.5 * iqr))]
             st.write(f"- Se detectaron **{len(outliers)}** posibles outliers.")
+
+            # --- MÓDULO 3: PRUEBAS DE HIPÓTESIS (Z-TEST) ---
+        st.markdown("---")
+        st.header("⚖️ Prueba de Hipótesis (Z-Test)")
+        st.write("Nota: Se asume varianza poblacional conocida y muestra grande (n >= 30).")
+
+        col_p1, col_p2 = st.columns(2)
+
+        with col_p1:
+            mu0 = st.number_input("Hipótesis Nula (H0: μ = )", value=float(df[variable].mean()))
+            tipo_prueba = st.selectbox("Tipo de Hipótesis Alternativa (H1)", 
+                                    ["Bilateral (μ ≠ μ0)", "Cola Izquierda (μ < μ0)", "Cola Derecha (μ > μ0)"])
+            
+        with col_p2:
+            sigma_pob = st.number_input("Desviación Estándar Poblacional (σ) conocida", value=1.0, min_value=0.01)
+            alpha = st.slider("Nivel de significancia (α)", 0.01, 0.10, 0.05)
+
+        # Cálculos de la prueba Z
+        x_bar = df[variable].mean()
+        n = len(df[variable])
+        z_stat = (x_bar - mu0) / (sigma_pob / np.sqrt(n))
+        
+        # Cálculo de P-Value y Valores Críticos
+        if tipo_prueba == "Bilateral (μ ≠ μ0)":
+            p_val = 2 * (1 - stats.norm.cdf(abs(z_stat)))
+            z_critico = stats.norm.ppf(1 - alpha/2)
+            decision = "Rechazar H0" if abs(z_stat) > z_critico else "No Rechazar H0"
+        elif tipo_prueba == "Cola Izquierda (μ < μ0)":
+            p_val = stats.norm.cdf(z_stat)
+            z_critico = stats.norm.ppf(alpha)
+            decision = "Rechazar H0" if z_stat < z_critico else "No Rechazar H0"
+        else: # Cola Derecha
+            p_val = 1 - stats.norm.cdf(z_stat)
+            z_critico = stats.norm.ppf(1 - alpha)
+            decision = "Rechazar H0" if z_stat > z_critico else "No Rechazar H0"
+
+        st.subheader("Resultados de la Prueba")
+        res1, res2, res3 = st.columns(3)
+        res1.metric("Estadístico Z", f"{z_stat:.4f}")
+        res2.metric("P-Value", f"{p_val:.4f}")
+        res3.metric("Decisión", decision)
