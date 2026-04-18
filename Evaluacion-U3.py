@@ -70,8 +70,8 @@ if archivo:
 
             # --- MÓDULO 3: PRUEBAS DE HIPÓTESIS (Z-TEST) ---
         st.markdown("---")
-        st.header("⚖️ Prueba de Hipótesis (Z-Test)")
-        st.write("Nota: Se asume varianza poblacional conocida y muestra grande (n >= 30).")
+        st.header("Prueba de Hipótesis (Z-Test)")
+        st.write("Nota: muestra grande (n >= 30).")
 
         col_p1, col_p2 = st.columns(2)
 
