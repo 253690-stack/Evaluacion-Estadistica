@@ -28,7 +28,7 @@ if archivo:
 
     if variable:
         # --- MÓDULO 2: VISUALIZACIÓN DE DISTRIBUCIONES ---
-        st.header(f"📈 Análisis de Distribución: {variable}")
+        st.header(f"Análisis de Distribución: {variable}")
         
         col1, col2, col3 = st.columns(3)
         
@@ -108,3 +108,68 @@ if archivo:
         res1.metric("Estadístico Z", f"{z_stat:.4f}")
         res2.metric("P-Value", f"{p_val:.4f}")
         res3.metric("Decisión", decision)
+
+        # Gráfico de la Región Crítica
+        st.subheader("Visualización de Regiones Críticas")
+        x = np.linspace(-4, 4, 1000)
+        y = stats.norm.pdf(x, 0, 1)
+        
+        fig_z, ax_z = plt.subplots(figsize=(10, 4))
+        ax_z.plot(x, y, label='Distribución Normal Estándar', color='blue')
+        
+        # Sombrear zonas de rechazo
+        if tipo_prueba == "Bilateral (μ ≠ μ0)":
+            ax_z.fill_between(x, y, where=(abs(x) > z_critico), color='red', alpha=0.3, label='Zona de Rechazo')
+        elif tipo_prueba == "Cola Izquierda (μ < μ0)":
+            ax_z.fill_between(x, y, where=(x < z_critico), color='red', alpha=0.3, label='Zona de Rechazo')
+        else:
+            ax_z.fill_between(x, y, where=(x > z_critico), color='red', alpha=0.3, label='Zona de Rechazo')
+            
+        # Dibujar el Z-calculado
+        ax_z.axvline(z_stat, color='green', linestyle='--', linewidth=2, label=f'Z-calculado ({z_stat:.2f})')
+        ax_z.legend()
+        st.pyplot(fig_z)
+
+        # Guardar resumen para la IA
+        resumen_estadistico = f"""
+        Prueba Z: {tipo_prueba}
+        Media muestral: {x_bar:.2f}, Media hipotética: {mu0:.2f}
+        n: {n}, sigma: {sigma_pob}, alpha: {alpha}
+        Z-calculado: {z_stat:.4f}, P-value: {p_val:.4f}
+        Decisión: {decision}
+        """
+        st.session_state['resumen'] = resumen_estadistico
+
+        # --- MÓDULO 4: ASISTENTE DE IA (GEMINI) ---
+        st.markdown("---")
+        st.header("Asistente Estadístico con IA")
+        
+        # Aquí pongo mi propia API KEY de Google AI Studio
+        api_key = st.text_input("Introduce tu Gemini API Key:", type="password")
+        
+        if api_key:
+            import google.generativeai as genai
+            genai.configure(api_key=api_key)
+            model = genai.GenerativeModel('gemini-pro')
+            
+            if st.button("Consultar interpretación a la IA"):
+                # Recuperamos el resumen que guardamos en el módulo anterior
+                resumen = st.session_state.get('resumen', "No hay datos de prueba Z aún.")
+                
+                prompt = f"""
+                Actúa como un experto en estadística. Se realizó una prueba Z con estos resultados:
+                {resumen}
+                
+                Explica de forma sencilla si la decisión de rechazar o no la hipótesis nula es razonable. 
+                ¿Qué implicaciones tiene esto para el análisis de los datos? 
+                Sé breve pero profesional.
+                """
+                
+                with st.spinner("La IA está analizando tus resultados..."):
+                    response = model.generate_content(prompt)
+                    st.write("### Análisis de la IA:")
+                    st.write(response.text)
+
+                    
+
+
