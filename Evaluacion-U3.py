@@ -150,7 +150,7 @@ if archivo:
         if api_key:
             import google.generativeai as genai
             genai.configure(api_key=api_key)
-            model = genai.GenerativeModel('gemini-pro')
+            model = genai.GenerativeModel('gemini-2.5-flash')
             
             if st.button("Consultar interpretación a la IA"):
                 # Recuperamos el resumen que guardamos en el módulo anterior
@@ -170,6 +170,6 @@ if archivo:
                     st.write("### Análisis de la IA:")
                     st.write(response.text)
 
-                    
+
 
 
